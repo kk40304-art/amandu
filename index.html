@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome Amadeus｜Lesson Mission</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+      background: linear-gradient(135deg, #fff3b0, #ffd166, #f4a261);
+      color: #263238;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .app {
+      width: min(1100px, 100%);
+      min-height: 680px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    .main {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .side {
+      background: rgba(255, 209, 102, 0.55);
+      padding: 30px;
+      border-left: 3px solid rgba(255,255,255,0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    h1, h2, h3 { margin: 0; }
+    h1 { font-size: 46px; line-height: 1.05; }
+    h2 { font-size: 30px; margin-bottom: 12px; }
+    .subtitle { font-size: 20px; margin-top: 14px; color: #5d4037; }
+    .mission-tag {
+      display: inline-block;
+      background: #ef476f;
+      color: white;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.08);
+      margin-top: 24px;
+    }
+    .hanzi { font-size: 42px; font-weight: 800; line-height: 1.1; }
+    .pinyin { font-size: 19px; color: #5f6c72; margin-top: 6px; line-height: 1.2; }
+    .english { font-size: 18px; color: #6d4c41; margin-top: 12px; }
+    .small-hanzi { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .small-pinyin { font-size: 14px; color: #607d8b; margin-top: 3px; }
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(0.98); }
+    .primary { background: #118ab2; color: white; }
+    .secondary { background: #ffd166; color: #3e2723; }
+    .danger { background: #ef476f; color: white; }
+    .choices { display: grid; gap: 14px; margin-top: 24px; }
+    .choice {
+      background: #f7f7f7;
+      border: 3px solid transparent;
+      text-align: left;
+      min-height: 76px;
+    }
+    .choice.correct { border-color: #06d6a0; background: #e4fff7; }
+    .choice.wrong { border-color: #ef476f; background: #ffe8ee; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: rgba(17, 138, 178, 0.12);
+      color: #075a74;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .progress {
+      height: 13px;
+      background: #e0e0e0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 8px;
+    }
+    .bar { height: 100%; width: 0%; background: #06d6a0; transition: 0.25s; }
+    .feedback {
+      min-height: 34px;
+      margin-top: 18px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .word-chip {
+      background: #fff3b0;
+      border: 2px solid #f4a261;
+      color: #3e2723;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .answer-line {
+      min-height: 72px;
+      border: 3px dashed #118ab2;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      background: #eefaff;
+    }
+    .side-box {
+      background: rgba(255,255,255,0.78);
+      padding: 20px;
+      border-radius: 22px;
+      margin-bottom: 18px;
+    }
+    .pattern-list { display: grid; gap: 12px; }
+    .pattern-item {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.75);
+    }
+    .hidden { display: none !important; }
+    .center { text-align: center; }
+    .final-score { font-size: 72px; font-weight: 900; color: #118ab2; }
+    .two-buttons { display: flex; gap: 14px; margin-top: 24px; flex-wrap: wrap; }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .side { border-left: 0; border-top: 3px solid rgba(255,255,255,0.7); }
+      h1 { font-size: 36px; }
+      .hanzi { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="main">
+      <section id="startScreen">
+        <span class="mission-tag">Absence Mission</span>
+        <h1>Welcome Amadeus</h1>
+        <p class="subtitle">You missed the class, but the Chinese mission is still alive.</p>
+        <div class="card">
+          <div class="hanzi">今天我們繼續學中文！</div>
+          <div class="pinyin">Jīntiān wǒmen jìxù xué Zhōngwén!</div>
+          <div class="english">Today we continue learning Chinese!</div>
+          <p style="font-size:18px; line-height:1.6; margin-top:22px;">
+            This game reviews today’s lesson: greetings, numbers, measure word 個, 有／沒有, 幾個, and 一起…吧.
+          </p>
+          <button class="primary" onclick="startGame()">Start Mission</button>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="hidden">
+        <div class="topbar">
+          <div class="pill" id="missionName">Mission</div>
+          <div class="pill" id="scoreText">Score: 0</div>
+          <div class="pill" id="questionText">1 / 25</div>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+
+        <div class="card">
+          <h2 id="questionTitle">Question</h2>
+          <div id="questionContent"></div>
+          <div id="choices" class="choices"></div>
+          <div id="wordOrderArea" class="hidden">
+            <div class="answer-line" id="answerLine"></div>
+            <div class="word-bank" id="wordBank"></div>
+            <div class="two-buttons">
+              <button class="secondary" onclick="undoWord()">Undo</button>
+              <button class="primary" onclick="checkOrder()">Check</button>
+            </div>
+          </div>
+          <div class="feedback" id="feedback"></div>
+          <button id="nextBtn" class="primary hidden" onclick="nextQuestion()">Next</button>
+        </div>
+      </section>
+
+      <section id="endScreen" class="hidden center">
+        <span class="mission-tag">Mission Complete</span>
+        <h1>Good job, Amadeus!</h1>
+        <div class="card">
+          <div class="final-score" id="finalScore">0</div>
+          <div class="hanzi" id="finalHanzi">你很棒！</div>
+          <div class="pinyin" id="finalPinyin">Nǐ hěn bàng!</div>
+          <div class="english" id="finalEnglish">You did great!</div>
+          <div class="two-buttons" style="justify-content:center;">
+            <button class="primary" onclick="restartGame()">Play Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div>
+        <div class="side-box">
+          <h3>Today’s Patterns</h3>
+          <div class="pattern-list" style="margin-top:14px;">
+            <div class="pattern-item"><div class="small-hanzi">我要去學校。</div><div class="small-pinyin">Wǒ yào qù xuéxiào.</div></div>
+            <div class="pattern-item"><div class="small-hanzi">你們班有幾個人？</div><div class="small-pinyin">Nǐmen bān yǒu jǐ ge rén?</div></div>
+            <div class="pattern-item"><div class="small-hanzi">我們班有五個人。</div><div class="small-pinyin">Wǒmen bān yǒu wǔ ge rén.</div></div>
+            <div class="pattern-item"><div class="small-hanzi">我們一起去學校吧！</div><div class="small-pinyin">Wǒmen yìqǐ qù xuéxiào ba!</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-box">
+        <h3>Rule</h3>
+        <p style="line-height:1.55; margin-bottom:0;">All Chinese appears as Hanzi on top and Pinyin below. Choose carefully and finish all missions.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const questions = [
+      // Vocabulary Card Mission｜All vocabulary from both PDFs
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'叫',p:'jiào'}, ask:'What does this mean?', choices:['to be called / to call','to go','how many'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'名字',p:'míngzi'}, ask:'What does this mean?', choices:['name','teacher','class'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'好',p:'hǎo'}, ask:'What does this mean?', choices:['good','also','that'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'很',p:'hěn'}, ask:'What does this mean?', choices:['very','this','who'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'高興',p:'gāoxìng'}, ask:'What does this mean?', choices:['happy / glad','student','together'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'認識',p:'rènshi'}, ask:'What does this mean?', choices:['to know / to meet a person','to attend class','to have'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'學生',p:'xuéshēng'}, ask:'What does this mean?', choices:['student','teacher','classmate'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'老師',p:'lǎoshī'}, ask:'What does this mean?', choices:['teacher','friend','name'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'也',p:'yě'}, ask:'What does this mean?', choices:['also / too','not','today'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'朋友',p:'péngyǒu'}, ask:'What does this mean?', choices:['friend','class group','school'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'這',p:'zhè'}, ask:'What does this mean?', choices:['this','that','what'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'那',p:'nà'}, ask:'What does this mean?', choices:['that','this','who'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'個',p:'ge'}, ask:'What does this mean?', choices:['general measure word','dog','number five'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'同學',p:'tóngxué'}, ask:'What does this mean?', choices:['classmate','teacher','engineer'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'呢',p:'ne'}, ask:'What does this mean?', choices:['follow-up question particle','measure word','sorry'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'誰',p:'shéi'}, ask:'What does this mean?', choices:['who','what','where'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'什麼',p:'shénme'}, ask:'What does this mean?', choices:['what','who','together'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'狗',p:'gǒu'}, ask:'What does this mean?', choices:['dog','cat','fish'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'魚',p:'yú'}, ask:'What does this mean?', choices:['fish','bird','rabbit'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'貓',p:'māo'}, ask:'What does this mean?', choices:['cat','dog','tiger'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'鳥',p:'niǎo'}, ask:'What does this mean?', choices:['bird','fish','snake'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'兔子',p:'tùzi'}, ask:'What does this mean?', choices:['rabbit','turtle','bear'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'教練',p:'jiàoliàn'}, ask:'What does this mean?', choices:['coach','student','foreigner'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'工程師',p:'gōngchéngshī'}, ask:'What does this mean?', choices:['engineer','teacher','classmate'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'外國人',p:'wàiguó rén'}, ask:'What does this mean?', choices:['foreigner','friend','person'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'早安',p:'zǎo’ān'}, ask:'What does this mean?', choices:['good morning','good night','thank you'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'今天',p:'jīntiān'}, ask:'What does this mean?', choices:['today','tomorrow','together'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'謝謝',p:'xièxie'}, ask:'What does this mean?', choices:['thanks','sorry','yes'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'要',p:'yào'}, ask:'What does this mean?', choices:['to want / have to','to know','to say'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'去',p:'qù'}, ask:'What does this mean?', choices:['to go','to learn','to have'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'學',p:'xué'}, ask:'What does this mean?', choices:['to learn','to go','to eat'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'中文',p:'Zhōngwén'}, ask:'What does this mean?', choices:['Chinese language','class','school'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'上課',p:'shàngkè'}, ask:'What does this mean?', choices:['to attend class / have a lesson','to go home','to sleep'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'對',p:'duì'}, ask:'What does this mean?', choices:['yes / correct','sorry','not'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'班',p:'bān'}, ask:'What does this mean?', choices:['class group','course','name'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'幾',p:'jǐ'}, ask:'What does this mean?', choices:['how many','what','who'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'一起',p:'yìqǐ'}, ask:'What does this mean?', choices:['together','today','good'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'走吧',p:'zǒu ba'}, ask:'What does this mean?', choices:["let's go",'good morning','how many'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'男生',p:'nánshēng'}, ask:'What does this mean?', choices:['boy / male student','girl / female student','teacher'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'女生',p:'nǚshēng'}, ask:'What does this mean?', choices:['girl / female student','boy / male student','engineer'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'一',p:'yī'}, ask:'What does this mean?', choices:['one','two','three'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'二',p:'èr'}, ask:'What does this mean?', choices:['two','one','four'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'三',p:'sān'}, ask:'What does this mean?', choices:['three','five','one'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'四',p:'sì'}, ask:'What does this mean?', choices:['four','two','five'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'五',p:'wǔ'}, ask:'What does this mean?', choices:['five','four','three'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'有',p:'yǒu'}, ask:'What does this mean?', choices:['to have / there is','to want','to know'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'沒有',p:'méiyǒu'}, ask:'What does this mean?', choices:['do not have / there is not','do not want','not a student'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'人',p:'rén'}, ask:'What does this mean?', choices:['person / people','dog','class'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'學校',p:'xuéxiào'}, ask:'What does this mean?', choices:['school','student','teacher'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'水',p:'shuǐ'}, ask:'What does this mean?', choices:['water','bread','rice'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'這個',p:'zhège'}, ask:'What does this mean?', choices:['this one','that one','which one'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'麵包',p:'miànbāo'}, ask:'What does this mean?', choices:['bread','rice','dumpling'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'兩',p:'liǎng'}, ask:'What does this mean?', choices:['two / a pair of','one','many'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'嬰兒',p:'yīng’ér'}, ask:'What does this mean?', choices:['baby','teacher','brother'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'蜘蛛人',p:'zhīzhūrén'}, ask:'What does this mean?', choices:['Spider-Man','baby','foreigner'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'坦克',p:'tǎnkè'}, ask:'What does this mean?', choices:['tank','class','phone'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'家',p:'jiā'}, ask:'What does this mean?', choices:['home / family','school','class'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'包子',p:'bāozǐ'}, ask:'What does this mean?', choices:['baozi / steamed bun','bread','rice'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'隻',p:'zhī'}, ask:'What does this mean?', choices:['measure word for animals','general measure word','number two'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'吃飯',p:'chīfàn'}, ask:'What does this mean?', choices:['to eat / have a meal','to sleep','to attend class'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'睡覺',p:'shuìjiào'}, ask:'What does this mean?', choices:['to sleep','to eat','to learn'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'熊',p:'xióng'}, ask:'What does this mean?', choices:['bear','tiger','snake'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'蛇',p:'shé'}, ask:'What does this mean?', choices:['snake','rabbit','turtle'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'烏龜',p:'wūguī'}, ask:'What does this mean?', choices:['turtle','bear','bird'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'老虎',p:'lǎohǔ'}, ask:'What does this mean?', choices:['tiger','cat','dog'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'派對',p:'pàiduì'}, ask:'What does this mean?', choices:['party','class','school'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'裡',p:'lǐ'}, ask:'What does this mean?', choices:['inside / in','outside','together'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'教室裡',p:'jiàoshì lǐ'}, ask:'What does this mean?', choices:['in the classroom','at home','at school gate'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'哥哥',p:'gēge'}, ask:'What does this mean?', choices:['older brother','baby','student'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'對不起',p:'duìbuqǐ'}, ask:'What does this mean?', choices:['sorry','thanks','good morning'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'不',p:'bù'}, ask:'What does this mean?', choices:['not / no','also','very'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'手機',p:'shǒujī'}, ask:'What does this mean?', choices:['cellphone','book','class'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'書',p:'shū'}, ask:'What does this mean?', choices:['book','phone','water'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'他',p:'tā'}, ask:'What does this mean?', choices:['he / him','she / her','I'], answer:0},
+      {type:'mc', mission:'Vocabulary Card Mission', prompt:{h:'她',p:'tā'}, ask:'What does this mean?', choices:['she / her','he / him','you'], answer:0},
+
+      // Sentence Pattern Mission｜10 questions
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'I want to go to school.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'我要去學校。',p:'Wǒ yào qù xuéxiào.'},{h:'我有學校。',p:'Wǒ yǒu xuéxiào.'},{h:'我是學校。',p:'Wǒ shì xuéxiào.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'How many people are in your class?',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'你們班有幾個人？',p:'Nǐmen bān yǒu jǐ ge rén?'},{h:'你們班是幾個人？',p:'Nǐmen bān shì jǐ ge rén?'},{h:'你們班要幾個人？',p:'Nǐmen bān yào jǐ ge rén?'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'There are five people in our class.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'我們班有五個人。',p:'Wǒmen bān yǒu wǔ ge rén.'},{h:'我們班要五個人。',p:'Wǒmen bān yào wǔ ge rén.'},{h:'我們班叫五個人。',p:'Wǒmen bān jiào wǔ ge rén.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'Let’s go to school together!',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'我們一起去學校吧！',p:'Wǒmen yìqǐ qù xuéxiào ba!'},{h:'我們有去學校吧！',p:'Wǒmen yǒu qù xuéxiào ba!'},{h:'我們幾個去學校吧！',p:'Wǒmen jǐ ge qù xuéxiào ba!'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'I don’t have a dog.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'我沒有狗。',p:'Wǒ méiyǒu gǒu.'},{h:'我不要狗。',p:'Wǒ bú yào gǒu.'},{h:'我不是狗。',p:'Wǒ bú shì gǒu.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'I also learn Chinese.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'我也學中文。',p:'Wǒ yě xué Zhōngwén.'},{h:'我呢學中文。',p:'Wǒ ne xué Zhōngwén.'},{h:'我什麼學中文。',p:'Wǒ shénme xué Zhōngwén.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'What is this?',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'這是什麼？',p:'Zhè shì shénme?'},{h:'這是誰？',p:'Zhè shì shéi?'},{h:'這是呢？',p:'Zhè shì ne?'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'He is also a student.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'他也是學生。',p:'Tā yě shì xuéshēng.'},{h:'他呢是學生。',p:'Tā ne shì xuéshēng.'},{h:'他什麼是學生。',p:'Tā shénme shì xuéshēng.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'This is my friend.',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'這是我的朋友。',p:'Zhè shì wǒ de péngyǒu.'},{h:'這有我的朋友。',p:'Zhè yǒu wǒ de péngyǒu.'},{h:'這叫我的朋友。',p:'Zhè jiào wǒ de péngyǒu.'}], answer:0},
+      {type:'mc', mission:'Sentence Pattern Mission', prompt:{h:'Do you want three baozi?',p:''}, ask:'Choose the correct Chinese sentence.', choices:[{h:'你要三個包子嗎？',p:'Nǐ yào sān ge bāozǐ ma?'},{h:'你有三個包子嗎？',p:'Nǐ yǒu sān ge bāozǐ ma?'},{h:'你是三個包子嗎？',p:'Nǐ shì sān ge bāozǐ ma?'}], answer:0},
+
+      // Word Order Mission｜10 questions
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'你們',p:'nǐmen'},{h:'班',p:'bān'},{h:'有',p:'yǒu'},{h:'幾個',p:'jǐ ge'},{h:'人',p:'rén'}], correct:['你們','班','有','幾個','人'], answerH:'你們班有幾個人？', answerP:'Nǐmen bān yǒu jǐ ge rén?'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'有',p:'yǒu'},{h:'四個',p:'sì ge'},{h:'人',p:'rén'}], correct:['有','四個','人'], answerH:'有四個人。', answerP:'Yǒu sì ge rén.'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'我們班',p:'wǒmen bān'},{h:'有',p:'yǒu'},{h:'兩個',p:'liǎng ge'},{h:'男生',p:'nánshēng'}], correct:['我們班','有','兩個','男生'], answerH:'我們班有兩個男生。', answerP:'Wǒmen bān yǒu liǎng ge nánshēng.'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'你',p:'nǐ'},{h:'有',p:'yǒu'},{h:'幾隻',p:'jǐ zhī'},{h:'狗',p:'gǒu'}], correct:['你','有','幾隻','狗'], answerH:'你有幾隻狗？', answerP:'Nǐ yǒu jǐ zhī gǒu?'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'我要',p:'wǒ yào'},{h:'去',p:'qù'},{h:'學校',p:'xuéxiào'}], correct:['我要','去','學校'], answerH:'我要去學校。', answerP:'Wǒ yào qù xuéxiào.'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'我們',p:'wǒmen'},{h:'一起',p:'yìqǐ'},{h:'上課',p:'shàngkè'},{h:'吧',p:'ba'}], correct:['我們','一起','上課','吧'], answerH:'我們一起上課吧！', answerP:'Wǒmen yìqǐ shàngkè ba!'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'你',p:'nǐ'},{h:'叫',p:'jiào'},{h:'什麼',p:'shénme'},{h:'名字',p:'míngzi'}], correct:['你','叫','什麼','名字'], answerH:'你叫什麼名字？', answerP:'Nǐ jiào shénme míngzi?'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'這',p:'zhè'},{h:'是',p:'shì'},{h:'我的',p:'wǒ de'},{h:'朋友',p:'péngyǒu'}], correct:['這','是','我的','朋友'], answerH:'這是我的朋友。', answerP:'Zhè shì wǒ de péngyǒu.'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'他',p:'tā'},{h:'也',p:'yě'},{h:'是',p:'shì'},{h:'學生',p:'xuéshēng'}], correct:['他','也','是','學生'], answerH:'他也是學生。', answerP:'Tā yě shì xuéshēng.'},
+      {type:'order', mission:'Word Order Mission', ask:'Put the words in the correct order.', words:[{h:'那個人',p:'nà ge rén'},{h:'是',p:'shì'},{h:'誰',p:'shéi'}], correct:['那個人','是','誰'], answerH:'那個人是誰？', answerP:'Nà ge rén shì shéi?'},
+
+      // Dialogue Mission｜10 questions
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'早安！你今天好嗎？',p:'Zǎo’ān! Nǐ jīntiān hǎo ma?'}, ask:'Choose the best answer.', choices:[{h:'我很好，謝謝！你呢？',p:'Wǒ hěn hǎo, xièxie! Nǐ ne?'},{h:'你們班有幾個人？',p:'Nǐmen bān yǒu jǐ ge rén?'},{h:'我沒有坦克。',p:'Wǒ méiyǒu tǎnkè.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'你們班有幾個人？',p:'Nǐmen bān yǒu jǐ ge rén?'}, ask:'Choose the best answer.', choices:[{h:'我們班有五個人。',p:'Wǒmen bān yǒu wǔ ge rén.'},{h:'我叫王小明。',p:'Wǒ jiào Wáng Xiǎomíng.'},{h:'這是我的朋友。',p:'Zhè shì wǒ de péngyǒu.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'我們一起去學校吧！',p:'Wǒmen yìqǐ qù xuéxiào ba!'}, ask:'Choose the best answer.', choices:[{h:'好，走吧！',p:'Hǎo, zǒu ba!'},{h:'你叫什麼名字？',p:'Nǐ jiào shénme míngzi?'},{h:'他是誰？',p:'Tā shì shéi?'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'你叫什麼名字？',p:'Nǐ jiào shénme míngzi?'}, ask:'Choose the best answer.', choices:[{h:'我叫 Amadeus。',p:'Wǒ jiào Amadeus.'},{h:'我有五個人。',p:'Wǒ yǒu wǔ ge rén.'},{h:'我是什麼。',p:'Wǒ shì shénme.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'你是學生嗎？',p:'Nǐ shì xuéshēng ma?'}, ask:'Choose the best answer.', choices:[{h:'是，我是學生。',p:'Shì, wǒ shì xuéshēng.'},{h:'我叫學生。',p:'Wǒ jiào xuéshēng.'},{h:'我有學生嗎？',p:'Wǒ yǒu xuéshēng ma?'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'小美：我叫林美美，你呢？',p:'Xiǎo Měi: Wǒ jiào Lín Měiměi, nǐ ne?'}, ask:'Choose the best answer.', choices:[{h:'我叫 Amadeus。',p:'Wǒ jiào Amadeus.'},{h:'你叫什麼名字？',p:'Nǐ jiào shénme míngzi?'},{h:'這是我的狗。',p:'Zhè shì wǒ de gǒu.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'他是誰？',p:'Tā shì shéi?'}, ask:'Choose the best answer.', choices:[{h:'他是我的朋友。',p:'Tā shì wǒ de péngyǒu.'},{h:'他有幾個人？',p:'Tā yǒu jǐ ge rén?'},{h:'他是什麼名字？',p:'Tā shì shénme míngzi?'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'你有狗嗎？',p:'Nǐ yǒu gǒu ma?'}, ask:'Choose the best answer.', choices:[{h:'我沒有狗。',p:'Wǒ méiyǒu gǒu.'},{h:'我是狗。',p:'Wǒ shì gǒu.'},{h:'我叫狗。',p:'Wǒ jiào gǒu.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'幾個男生？幾個女生？',p:'Jǐ ge nánshēng? Jǐ ge nǚshēng?'}, ask:'Choose the best answer.', choices:[{h:'兩個男生，三個女生。',p:'Liǎng ge nánshēng, sān ge nǚshēng.'},{h:'我很好，謝謝。',p:'Wǒ hěn hǎo, xièxie.'},{h:'這是我的老師。',p:'Zhè shì wǒ de lǎoshī.'}], answer:0},
+      {type:'mc', mission:'Dialogue Mission', prompt:{h:'很高興認識你！',p:'Hěn gāoxìng rènshi nǐ!'}, ask:'Choose the best answer.', choices:[{h:'我也很高興認識你。',p:'Wǒ yě hěn gāoxìng rènshi nǐ.'},{h:'你有幾個人？',p:'Nǐ yǒu jǐ ge rén?'},{h:'我們班有狗。',p:'Wǒmen bān yǒu gǒu.'}], answer:0}
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+    let selectedWords = [];
+    let remainingWords = [];
+
+    function shuffleQuestions() {
+      const vocab = questions.filter(q => q.mission === 'Vocabulary Card Mission');
+      const sentence = questions.filter(q => q.mission === 'Sentence Pattern Mission');
+      const order = questions.filter(q => q.mission === 'Word Order Mission');
+      const dialogue = questions.filter(q => q.mission === 'Dialogue Mission');
+
+      const randomized = [
+        ...shuffle(vocab),
+        ...shuffle(sentence),
+        ...shuffle(order),
+        ...shuffle(dialogue)
+      ];
+
+      questions.length = 0;
+      questions.push(...randomized);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startGame() {
+      shuffleQuestions();
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function restartGame() {
+      current = 0;
+      score = 0;
+      locked = false;
+      shuffleQuestions();
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function formatChinese(item, small=false) {
+      if (typeof item === 'string') return `<span>${item}</span>`;
+      const hClass = small ? 'small-hanzi' : 'hanzi';
+      const pClass = small ? 'small-pinyin' : 'pinyin';
+      return `<div class="${hClass}">${item.h}</div>${item.p ? `<div class="${pClass}">${item.p}</div>` : ''}`;
+    }
+
+    function renderQuestion() {
+      locked = false;
+      selectedWords = [];
+      const q = questions[current];
+      document.getElementById('missionName').textContent = q.mission;
+      document.getElementById('scoreText').textContent = `Score: ${score}`;
+      document.getElementById('questionText').textContent = `${current + 1} / ${questions.length}`;
+      document.getElementById('bar').style.width = `${(current / questions.length) * 100}%`;
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('choices').innerHTML = '';
+      document.getElementById('wordOrderArea').classList.add('hidden');
+      document.getElementById('questionTitle').textContent = q.ask;
+
+      if (q.type === 'mc') renderMC(q);
+      if (q.type === 'order') renderOrder(q);
+    }
+
+    function renderMC(q) {
+      document.getElementById('questionContent').innerHTML = q.prompt ? formatChinese(q.prompt) : '';
+      const choicesDiv = document.getElementById('choices');
+      q.choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.innerHTML = typeof choice === 'object' ? formatChinese(choice, true) : choice;
+        btn.onclick = () => chooseMC(index, btn);
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function chooseMC(index, btn) {
+      if (locked) return;
+      locked = true;
+      const q = questions[current];
+      const all = document.querySelectorAll('.choice');
+      all[q.answer].classList.add('correct');
+      if (index === q.answer) {
+        score += 4;
+        document.getElementById('feedback').textContent = 'Correct! 很好！Hěn hǎo!';
+      } else {
+        btn.classList.add('wrong');
+        document.getElementById('feedback').textContent = 'Not this one. Look at the correct answer.';
+      }
+      document.getElementById('scoreText').textContent = `Score: ${score}`;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function renderOrder(q) {
+      document.getElementById('questionContent').innerHTML = `<div class="english">Click the words to build the sentence.</div>`;
+      document.getElementById('wordOrderArea').classList.remove('hidden');
+      remainingWords = shuffle(q.words);
+      renderWordAreas();
+    }
+
+    function renderWordAreas() {
+      const answerLine = document.getElementById('answerLine');
+      const wordBank = document.getElementById('wordBank');
+      answerLine.innerHTML = '';
+      wordBank.innerHTML = '';
+
+      selectedWords.forEach((word) => {
+        const chip = document.createElement('div');
+        chip.className = 'word-chip';
+        chip.innerHTML = `${word.h}<div class="small-pinyin">${word.p}</div>`;
+        answerLine.appendChild(chip);
+      });
+
+      remainingWords.forEach((word, index) => {
+        const chip = document.createElement('button');
+        chip.className = 'word-chip';
+        chip.innerHTML = `${word.h}<div class="small-pinyin">${word.p}</div>`;
+        chip.onclick = () => selectWord(index);
+        wordBank.appendChild(chip);
+      });
+    }
+
+    function selectWord(index) {
+      if (locked) return;
+      selectedWords.push(remainingWords[index]);
+      remainingWords.splice(index, 1);
+      renderWordAreas();
+    }
+
+    function undoWord() {
+      if (locked || selectedWords.length === 0) return;
+      remainingWords.push(selectedWords.pop());
+      renderWordAreas();
+    }
+
+    function checkOrder() {
+      if (locked) return;
+      const q = questions[current];
+      const selected = selectedWords.map(w => w.h);
+      if (selected.length !== q.correct.length) {
+        document.getElementById('feedback').textContent = 'Finish the sentence first.';
+        return;
+      }
+      locked = true;
+      const ok = selected.every((w, i) => w === q.correct[i]);
+      if (ok) {
+        score += 4;
+        document.getElementById('feedback').innerHTML = `Correct!<br><span class="small-hanzi">${q.answerH}</span><div class="small-pinyin">${q.answerP}</div>`;
+      } else {
+        document.getElementById('feedback').innerHTML = `Almost! Correct answer:<br><span class="small-hanzi">${q.answerH}</span><div class="small-pinyin">${q.answerP}</div>`;
+      }
+      document.getElementById('scoreText').textContent = `Score: ${score}`;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current >= questions.length) endGame();
+      else renderQuestion();
+    }
+
+    function endGame() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('endScreen').classList.remove('hidden');
+      document.getElementById('bar').style.width = '100%';
+      document.getElementById('finalScore').textContent = `${score} / ${questions.length * 4}`;
+      const percent = score / (questions.length * 4);
+      if (percent >= 0.85) {
+        document.getElementById('finalHanzi').textContent = '太棒了！';
+        document.getElementById('finalPinyin').textContent = 'Tài bàng le!';
+        document.getElementById('finalEnglish').textContent = 'Excellent work!';
+      } else if (percent >= 0.6) {
+        document.getElementById('finalHanzi').textContent = '很好！繼續加油！';
+        document.getElementById('finalPinyin').textContent = 'Hěn hǎo! Jìxù jiāyóu!';
+        document.getElementById('finalEnglish').textContent = 'Good job! Keep going!';
+      } else {
+        document.getElementById('finalHanzi').textContent = '沒關係，再玩一次！';
+        document.getElementById('finalPinyin').textContent = 'Méi guānxi, zài wán yí cì!';
+        document.getElementById('finalEnglish').textContent = 'No problem. Try again!';
+      }
+    }
+  </script>
+</body>
+</html>
